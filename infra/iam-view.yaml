@@ -1,0 +1,156 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Milestone 1 (ADR 0002): Least-privilege Read-Only IAM Policy (explicit actions,
+  no wildcards, separated list vs resource-tagged statements) and Assumable Role.
+  Note: Deployment in AWS Academy sandbox is expected to fail with AccessDenied
+  (implicitDeny on iam:CreatePolicy / iam:CreateRole in Pvoclabs).
+
+Parameters:
+  TrustedPrincipalArn:
+    Type: String
+    Default: ''
+    Description: >
+      Optional ARN of an external AWS account or principal allowed to assume this role.
+      Defaults to the current AWS account root if left empty.
+
+  ExternalId:
+    Type: String
+    Default: 'kv-store-audit-2026'
+    NoEcho: true
+    Description: ExternalId required when assuming the role to prevent confused deputy attacks.
+
+Conditions:
+  HasCustomPrincipal: !Not [!Equals [!Ref TrustedPrincipalArn, '']]
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # Least-Privilege Read-Only Managed Policy
+  # ---------------------------------------------------------------------------
+  KvStoreReadOnlyPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub '${AWS::StackName}-readonly-policy'
+      Description: Explicit read-only inspection of network, stacks, bucket metadata, and metrics.
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: Ec2AndVpcMetadataReadOnly
+            Effect: Allow
+            Action:
+              - ec2:DescribeVpcs
+              - ec2:DescribeSubnets
+              - ec2:DescribeRouteTables
+              - ec2:DescribeInternetGateways
+              - ec2:DescribeNatGateways
+              - ec2:DescribeSecurityGroups
+              - ec2:DescribeNetworkAcls
+              - ec2:DescribeAvailabilityZones
+              - ec2:DescribeInstances
+              - ec2:DescribeInstanceStatus
+              - ec2:DescribeVolumes
+              - ec2:DescribeTags
+            Resource: '*'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: us-east-1
+
+          # 2. Account-level discovery/list actions (cannot be scoped by ResourceTag)
+          - Sid: AccountLevelDiscoveryReadOnly
+            Effect: Allow
+            Action:
+              - s3:ListAllMyBuckets
+              - cloudformation:ListStacks
+              - cloudformation:ListExports
+            Resource: '*'
+
+          # 3. CloudFormation stack & drift inspection (scoped by Project tag)
+          - Sid: CloudFormationProjectStacksReadOnly
+            Effect: Allow
+            Action:
+              - cloudformation:DescribeStacks
+              - cloudformation:DescribeStackEvents
+              - cloudformation:DescribeStackResources
+              - cloudformation:DescribeStackDriftDetectionStatus
+              - cloudformation:DescribeStackResourceDrifts
+              - cloudformation:DescribeChangeSet
+              - cloudformation:ListStackResources
+              - cloudformation:ListChangeSets
+              - cloudformation:GetTemplate
+              - cloudformation:GetTemplateSummary
+            Resource: '*'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: us-east-1
+                aws:ResourceTag/Project: kv-store
+
+          # 4. S3 bucket configuration only (scoped by Project tag, excludes s3:GetObject)
+          - Sid: S3ProjectBucketMetadataReadOnly
+            Effect: Allow
+            Action:
+              - s3:ListBucket
+              - s3:GetBucketLocation
+              - s3:GetBucketTagging
+              - s3:GetBucketVersioning
+              - s3:GetEncryptionConfiguration
+              - s3:GetBucketPublicAccessBlock
+            Resource: '*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/Project: kv-store
+
+          # 5. CloudWatch metrics, alarms, and Service Quotas
+          - Sid: ObservabilityAndQuotasReadOnly
+            Effect: Allow
+            Action:
+              - cloudwatch:DescribeAlarms
+              - cloudwatch:GetMetricData
+              - cloudwatch:GetMetricStatistics
+              - cloudwatch:ListMetrics
+              - logs:DescribeLogGroups
+              - logs:DescribeLogStreams
+              - servicequotas:GetServiceQuota
+              - servicequotas:ListServiceQuotas
+            Resource: '*'
+            Condition:
+              StringEquals:
+                aws:RequestedRegion: us-east-1
+
+  # ---------------------------------------------------------------------------
+  # Assumable Read-Only IAM Role
+  # ---------------------------------------------------------------------------
+  KvStoreReadOnlyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${AWS::StackName}-readonly-role'
+      Description: Assumable read-only role for external auditors or cross-account inspection.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowPrincipalAssumeRoleWithExternalId
+            Effect: Allow
+            Principal:
+              AWS: !If
+                - HasCustomPrincipal
+                - !Ref TrustedPrincipalArn
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      ManagedPolicyArns:
+        - !Ref KvStoreReadOnlyPolicy
+      Tags:
+        - Key: Project
+          Value: kv-store
+        - Key: Milestone
+          Value: M1
+
+Outputs:
+  ReadOnlyPolicyArn:
+    Description: ARN of the declarative read-only policy
+    Value: !Ref KvStoreReadOnlyPolicy
+
+  ReadOnlyRoleArn:
+    Description: ARN of the assumable read-only role
+    Value: !GetAtt KvStoreReadOnlyRole.Arn
