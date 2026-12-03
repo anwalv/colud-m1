@@ -1,19 +1,28 @@
 """Координатор: HTTP API з api/openapi.yaml.
 
-Етап 3 — одновузловий режим: усі записи зберігаються локально (ItemStore).
-Етап 4 додасть шарди: зміниться лише `Coordinator.backend_for`, який для кожного
-ключа вибиратиме, куди йти — у локальне сховище чи на шард за кільцем.
+Поки жодного шарда немає, працює в одновузловому режимі з локальним сховищем.
+Щойно шард реєструється, координатор будує consistent hashing ring і пересилає
+кожен запит власнику ключа (див. app/coordinator/cluster.py).
+
+Змінні оточення:
+  KV_DATA_DIR       каталог для SQLite (таблиці, реєстр шардів, локальні записи)
+  VNODES_PER_SHARD  кількість віртуальних вузлів на шард (за замовчуванням 128, ADR 0005)
 
 Запуск:  uvicorn app.coordinator.main:create_app --factory --port 8080
 Документація API (Swagger UI): http://localhost:8080/docs
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import os
+import re
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Optional, Protocol
+from typing import Any, Optional
 
+import httpx
 import yaml
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -26,13 +35,16 @@ from app.common.keys import (
     partition_hash,
     valid_key,
 )
-from app.common.storage import ItemStore, StoredItem
+from app.common.ring import DEFAULT_VNODES
+from app.common.storage import StoredItem
+from app.coordinator.cluster import Cluster, ShardUnavailable
 from app.coordinator.tables import TableDefinition, TableExists, TableRegistry
 
 SPEC_PATH = Path(__file__).resolve().parents[2] / "api" / "openapi.yaml"
+SHARD_ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
-# --------------------------------------------------------------------------- помилки
 
 class ApiError(Exception):
     """Помилка у форматі контракту: {"error": код, "message": опис}."""
@@ -44,82 +56,37 @@ class ApiError(Exception):
         return JSONResponse({"error": self.code, "message": self.message, **self.extra}, self.status)
 
 
-# --------------------------------------------------------------------------- бекенди
-
-class Backend(Protocol):
-    """Те, що вміє зберігати записи. Зараз — локальний SQLite, з етапу 4 — ще й шард по мережі."""
-
-    async def exists(self, table: str, pk: str, sk: Optional[str]) -> bool: ...
-    async def get(self, table: str, pk: str, sk: Optional[str]) -> Optional[StoredItem]: ...
-    async def put(self, table: str, pk: str, sk: Optional[str], value: dict) -> bool: ...
-    async def delete(self, table: str, pk: str, sk: Optional[str]) -> bool: ...
-    async def query(self, table: str, pk: str, sk_from: Optional[str], sk_to: Optional[str],
-                    limit: int) -> tuple[list[StoredItem], Optional[str]]: ...
-
-
-class LocalBackend:
-    """Обгортка над ItemStore з тим самим інтерфейсом, що й майбутній мережевий клієнт шарда."""
-
-    def __init__(self, store: ItemStore):
-        self.store = store
-
-    async def exists(self, table, pk, sk):
-        return self.store.exists(table, pk, sk)
-
-    async def get(self, table, pk, sk):
-        return self.store.get(table, pk, sk)
-
-    async def put(self, table, pk, sk, value):
-        return self.store.put(table, pk, sk, value)
-
-    async def delete(self, table, pk, sk):
-        return self.store.delete(table, pk, sk)
-
-    async def query(self, table, pk, sk_from, sk_to, limit):
-        return self.store.query(table, pk, sk_from, sk_to, limit)
-
-
-class Coordinator:
-    def __init__(self, data_dir: Path):
-        data_dir.mkdir(parents=True, exist_ok=True)
-        self.tables = TableRegistry(data_dir / "tables.sqlite3")
-        self.local = LocalBackend(ItemStore(data_dir / "items.sqlite3"))
-
-    @property
-    def mode(self) -> str:
-        return "single-node"
-
-    def backend_for(self, table: str, pk: str) -> Backend:
-        # Етап 4: тут буде ring.owner(partition_hash(table, pk)).
-        return self.local
-
-    def resolve(self, table: str, pk: str, sk: Optional[str]) -> TableDefinition:
-        """Перевірити адресу запису: таблиця існує, ключі валідні, sort key є рівно тоді, коли треба."""
-        definition = self.table(table)
-        if not valid_key(pk) or (sk is not None and not valid_key(sk)):
-            raise ApiError(400, "bad_request", "key values must be 1..1024 characters without '/'")
-        if definition.sort_key and sk is None:
-            raise ApiError(400, "sort_key_required",
-                           f"table '{table}' has sort key '{definition.sort_key}'; use /items/{{pk}}/{{sk}}")
-        if not definition.sort_key and sk is not None:
-            raise ApiError(400, "unexpected_sort_key", f"table '{table}' has no sort key; use /items/{{pk}}")
-        return definition
-
-    def table(self, name: str) -> TableDefinition:
-        definition = self.tables.get(name)
-        if definition is None:
-            raise ApiError(404, "table_not_found", f"table '{name}' does not exist")
-        return definition
-
-
-# --------------------------------------------------------------------------- HTTP
-
-def create_app(data_dir: Optional[Path] = None) -> FastAPI:
+def create_app(
+    data_dir: Optional[Path] = None,
+    transport: Optional[httpx.AsyncBaseTransport] = None,
+    auto_rebalance: bool = True,
+) -> FastAPI:
+    """`transport` і `auto_rebalance` потрібні лише тестам (шарди в тому ж процесі)."""
     data_dir = data_dir or Path(os.environ.get("KV_DATA_DIR", "data/coordinator"))
-    coordinator = Coordinator(data_dir)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    vnodes = int(os.environ.get("VNODES_PER_SHARD", DEFAULT_VNODES))
 
-    app = FastAPI(title="KV Store — Coordinator")
-    app.state.coordinator = coordinator
+    # Один HTTP-клієнт на весь процес: він тримає пул відкритих з'єднань до шардів
+    # (keep-alive), тож на кожен запит не витрачається TCP-рукостискання.
+    http = httpx.AsyncClient(
+        transport=transport,
+        timeout=httpx.Timeout(2.0),
+        limits=httpx.Limits(max_connections=200, max_keepalive_connections=100),
+    )
+    tables = TableRegistry(data_dir / "tables.sqlite3")
+    cluster = Cluster(data_dir, http, vnodes)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        worker = asyncio.create_task(cluster.rebalance_worker()) if auto_rebalance else None
+        yield
+        if worker:
+            worker.cancel()
+        await http.aclose()
+
+    app = FastAPI(title="KV Store — Coordinator", lifespan=lifespan)
+    app.state.cluster = cluster
+    app.state.tables = tables
 
     # Spec-first: /docs показує саме наш контракт з api/openapi.yaml, а не згенерований.
     spec = yaml.safe_load(SPEC_PATH.read_text(encoding="utf-8"))
@@ -128,6 +95,10 @@ def create_app(data_dir: Optional[Path] = None) -> FastAPI:
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError):
         return exc.response()
+
+    @app.exception_handler(ShardUnavailable)
+    async def _shard_unavailable(_: Request, exc: ShardUnavailable):
+        return ApiError(503, "shard_unavailable", str(exc), shard_id=exc.shard_id).response()
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, exc: RequestValidationError):
@@ -143,6 +114,24 @@ def create_app(data_dir: Optional[Path] = None) -> FastAPI:
             return json.loads(raw)
         except (json.JSONDecodeError, UnicodeDecodeError):
             raise ApiError(400, "bad_request", "body must be valid JSON")
+
+    def require_table(name: str) -> TableDefinition:
+        definition = tables.get(name)
+        if definition is None:
+            raise ApiError(404, "table_not_found", f"table '{name}' does not exist")
+        return definition
+
+    def resolve(name: str, pk: str, sk: Optional[str]) -> TableDefinition:
+        """Перевірити адресу запису: таблиця існує, ключі валідні, sort key є рівно тоді, коли треба."""
+        definition = require_table(name)
+        if not valid_key(pk) or (sk is not None and not valid_key(sk)):
+            raise ApiError(400, "bad_request", "key values must be 1..1024 characters without '/'")
+        if definition.sort_key and sk is None:
+            raise ApiError(400, "sort_key_required",
+                           f"table '{name}' has sort key '{definition.sort_key}'; use /items/{{pk}}/{{sk}}")
+        if not definition.sort_key and sk is not None:
+            raise ApiError(400, "unexpected_sort_key", f"table '{name}' has no sort key; use /items/{{pk}}")
+        return definition
 
     # ---------------------------------------------------------------- tables
 
@@ -163,49 +152,50 @@ def create_app(data_dir: Optional[Path] = None) -> FastAPI:
             raise ApiError(400, "bad_request", "sort_key must be a valid attribute name or null")
         definition = TableDefinition(name, pk_attr, sk_attr)
         try:
-            coordinator.tables.create(definition)
+            tables.create(definition)
         except TableExists:
             raise ApiError(409, "table_exists", f"table '{name}' already exists")
         return definition.to_json()
 
     @app.get("/tables")
     async def list_tables():
-        return {"tables": [t.to_json() for t in coordinator.tables.all()]}
+        return {"tables": [t.to_json() for t in tables.all()]}
 
     @app.get("/tables/{table}")
     async def get_table(table: str):
-        return coordinator.table(table).to_json()
+        return require_table(table).to_json()
 
     # ---------------------------------------------------------------- items
     # Однакова логіка для /items/{pk} і /items/{pk}/{sk}; sk=None означає «без sort key».
 
-    async def do_exists(table: str, pk: str, sk: Optional[str]) -> Response:
+    async def do_exists(name: str, pk: str, sk: Optional[str]) -> Response:
         try:
-            coordinator.resolve(table, pk, sk)
-            found = await coordinator.backend_for(table, pk).exists(table, pk, sk)
+            resolve(name, pk, sk)
+            found = await cluster.exists(name, pk, sk)
         except ApiError as e:
             return Response(status_code=e.status)  # HEAD не має тіла
+        except ShardUnavailable:
+            return Response(status_code=503)
         return Response(status_code=200 if found else 404)
 
-    async def do_get(table: str, pk: str, sk: Optional[str]):
-        coordinator.resolve(table, pk, sk)
-        item = await coordinator.backend_for(table, pk).get(table, pk, sk)
+    async def do_get(name: str, pk: str, sk: Optional[str]):
+        resolve(name, pk, sk)
+        item = await cluster.get(name, pk, sk)
         if item is None:
             raise ApiError(404, "item_not_found", "item does not exist")
         return item.to_json()
 
-    async def do_put(request: Request, table: str, pk: str, sk: Optional[str]):
-        coordinator.resolve(table, pk, sk)
+    async def do_put(request: Request, name: str, pk: str, sk: Optional[str]):
+        resolve(name, pk, sk)
         value = await read_json(request, max_bytes=VALUE_MAX_BYTES)
         if not isinstance(value, dict):
             raise ApiError(400, "bad_request", "value must be a JSON object")
-        created = await coordinator.backend_for(table, pk).put(table, pk, sk, value)
-        item = StoredItem(table, pk, sk, value)
-        return JSONResponse(item.to_json(), status_code=201 if created else 200)
+        created = await cluster.put(name, pk, sk, value)
+        return JSONResponse(StoredItem(name, pk, sk, value).to_json(), status_code=201 if created else 200)
 
-    async def do_delete(table: str, pk: str, sk: Optional[str]) -> Response:
-        coordinator.resolve(table, pk, sk)
-        if not await coordinator.backend_for(table, pk).delete(table, pk, sk):
+    async def do_delete(name: str, pk: str, sk: Optional[str]) -> Response:
+        resolve(name, pk, sk)
+        if not await cluster.delete(name, pk, sk):
             raise ApiError(404, "item_not_found", "item does not exist")
         return Response(status_code=204)
 
@@ -249,33 +239,54 @@ def create_app(data_dir: Optional[Path] = None) -> FastAPI:
         sk_to: Optional[str] = None,
         limit: int = Query(100, ge=1, le=1000),
     ):
-        coordinator.table(table)
+        require_table(table)
         for value in (pk, sk_from, sk_to):
             if value is not None and not valid_key(value):
                 raise ApiError(400, "bad_request", "key values must be 1..1024 characters without '/'")
-        items, next_sk = await coordinator.backend_for(table, pk).query(table, pk, sk_from, sk_to, limit)
+        items, next_sk = await cluster.query(table, pk, sk_from, sk_to, limit)
         return {"items": [i.to_json() for i in items], "next_sk_from": next_sk}
 
     # ---------------------------------------------------------------- cluster / ops
 
+    @app.post("/cluster/shards")
+    async def register_shard(request: Request):
+        body = await read_json(request)
+        if not isinstance(body, dict) or set(body) != {"shard_id", "url"}:
+            raise ApiError(400, "bad_request", "body must be {\"shard_id\": ..., \"url\": ...}")
+        shard_id, url = body["shard_id"], body["url"]
+        if not isinstance(shard_id, str) or not SHARD_ID_RE.match(shard_id) or shard_id == "local":
+            raise ApiError(400, "bad_request", "invalid shard_id")
+        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+            raise ApiError(400, "bad_request", "url must start with http:// or https://")
+        is_new = cluster.register(shard_id, url)
+        return JSONResponse(cluster.registry.shards[shard_id].to_json(), status_code=201 if is_new else 200)
+
     @app.get("/cluster/shards")
     async def list_shards():
-        return {
-            "mode": coordinator.mode,
-            "vnodes_per_shard": 128,
-            "ring_points": 0,
-            "shards": [],
-            "migration": {"in_progress": False, "moved_items": 0},
-        }
+        return cluster.state()
+
+    @app.get("/cluster/stats")
+    async def cluster_stats():
+        return {"items_per_backend": await cluster.stats()}
 
     @app.get("/cluster/locate")
     async def locate(table: str, pk: str):
         if not TABLE_NAME_RE.match(table) or not valid_key(pk):
             raise ApiError(400, "bad_request", "invalid table name or key")
-        return {"table": table, "pk": pk, "hash": f"{partition_hash(table, pk):016x}", "shard_id": None}
+        return {
+            "table": table,
+            "pk": pk,
+            "hash": f"{partition_hash(table, pk):016x}",
+            "shard_id": cluster.locate(table, pk),
+        }
 
     @app.get("/health")
     async def health():
-        return {"status": "ok", "mode": coordinator.mode}
+        return {"status": "ok", "mode": cluster.mode}
 
+    def close() -> None:
+        tables.close()
+        cluster.close()
+
+    app.state.close = close
     return app

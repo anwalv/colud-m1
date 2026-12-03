@@ -22,8 +22,7 @@ def client(tmp_path):
     app = create_app(tmp_path)
     with TestClient(app) as c:
         yield c
-    app.state.coordinator.tables.close()
-    app.state.coordinator.local.store.close()
+    app.state.close()
 
 
 @pytest.fixture

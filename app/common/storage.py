@@ -125,6 +125,55 @@ class ItemStore:
         next_sk = rows[limit][2] if len(rows) > limit else None
         return items, next_sk
 
+    # ---------------------------------------------------------------- міграція
+
+    def export(
+        self, after: Optional[tuple[str, str, Optional[str]]] = None, limit: int = 500
+    ) -> tuple[list[StoredItem], bool]:
+        """Сторінка всіх записів у порядку (tbl, pk, sk), починаючи ПІСЛЯ ключа `after`.
+
+        Повертає (записи, done). Курсор — це ключ, тож видалення вже прочитаних
+        записів не зсуває наступні сторінки.
+        """
+        sql = "SELECT tbl, pk, sk, value FROM items"
+        args: list[Any] = []
+        if after is not None:
+            sql += " WHERE (tbl, pk, sk) > (?, ?, ?)"  # порівняння кортежів (row values)
+            args += [after[0], after[1], self._sk(after[2])]
+        sql += " ORDER BY tbl, pk, sk LIMIT ?"
+        args.append(limit + 1)
+        with self._lock:
+            rows = self._db.execute(sql, args).fetchall()
+        return [self._item(*r) for r in rows[:limit]], len(rows) <= limit
+
+    def put_many(self, items: list[StoredItem], if_absent: bool = False) -> int:
+        """Записати пачку однією транзакцією. if_absent=True не чіпає існуючих записів."""
+        conflict = "DO NOTHING" if if_absent else "DO UPDATE SET value = excluded.value"
+        rows = [
+            (i.table, i.pk, self._sk(i.sk), json.dumps(i.value, ensure_ascii=False, separators=(",", ":")))
+            for i in items
+        ]
+        with self._lock:
+            before = self._db.total_changes
+            self._db.execute("BEGIN")
+            self._db.executemany(
+                f"INSERT INTO items (tbl, pk, sk, value) VALUES (?, ?, ?, ?) ON CONFLICT (tbl, pk, sk) {conflict}",
+                rows,
+            )
+            self._db.execute("COMMIT")
+            return self._db.total_changes - before
+
+    def delete_many(self, keys: list[tuple[str, str, Optional[str]]]) -> int:
+        with self._lock:
+            before = self._db.total_changes
+            self._db.execute("BEGIN")
+            self._db.executemany(
+                "DELETE FROM items WHERE tbl=? AND pk=? AND sk=?",
+                [(t, pk, self._sk(sk)) for t, pk, sk in keys],
+            )
+            self._db.execute("COMMIT")
+            return self._db.total_changes - before
+
     def count(self) -> int:
         with self._lock:
             return self._db.execute("SELECT COUNT(*) FROM items").fetchone()[0]

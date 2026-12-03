@@ -160,14 +160,12 @@ def test_data_survives_restart(tmp_path):
     with TestClient(app) as c:
         c.post("/tables", json={"name": "users", "partition_key": "id"})
         c.put("/tables/users/items/u1", json={"v": 1})
-    app.state.coordinator.tables.close()
-    app.state.coordinator.local.store.close()
+    app.state.close()
 
     app = create_app(tmp_path)
     with TestClient(app) as c:
         assert c.get("/tables/users/items/u1").json()["value"] == {"v": 1}
-    app.state.coordinator.tables.close()
-    app.state.coordinator.local.store.close()
+    app.state.close()
 
 
 # ------------------------------------------------------------------ Contract
@@ -178,7 +176,6 @@ def test_docs_serve_our_spec(client):
 
 def test_every_spec_operation_is_implemented(client):
     """Кожна операція з api/openapi.yaml має маршрут у застосунку (і навпаки)."""
-    pending = {("POST", "/cluster/shards")}  # реєстрація шардів — етап 4
     spec_ops = {
         (m.upper(), path)
         for path, ops in SPEC["paths"].items()
@@ -191,4 +188,4 @@ def test_every_spec_operation_is_implemented(client):
         for m in getattr(r, "methods", set())
         if r.path not in {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
     }
-    assert spec_ops - pending == app_ops
+    assert spec_ops == app_ops

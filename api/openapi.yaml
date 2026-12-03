@@ -258,6 +258,26 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ClusterState' }
 
+  /cluster/stats:
+    get:
+      tags: [cluster]
+      operationId: clusterStats
+      summary: Скільки записів лежить на кожному шарді
+      description: Опитує `/internal/stats` кожного шарда. `local` — локальне сховище координатора (одновузловий режим). `null` — шард не відповів.
+      responses:
+        '200':
+          description: Кількість записів за бекендами
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items_per_backend]
+                properties:
+                  items_per_backend:
+                    type: object
+                    additionalProperties: { type: ['integer', 'null'] }
+                    examples: [{ local: 0, shard-a: 5012, shard-b: 4988 }]
+
   /cluster/locate:
     get:
       tags: [cluster]
