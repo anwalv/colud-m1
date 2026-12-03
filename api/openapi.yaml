@@ -1,0 +1,493 @@
+openapi: 3.1.0
+info:
+  title: KV Store — Coordinator API
+  version: 0.2.0
+  description: |
+    Публічний API координатора розподіленого key-value сховища (Milestone 2).
+
+    * Таблиця реєструється з partition key (обов'язково) та sort key (необов'язково) — ADR 0006.
+    * Запис адресується як `/tables/{table}/items/{pk}` (таблиця без sort key)
+      або `/tables/{table}/items/{pk}/{sk}` (таблиця із sort key).
+    * EXISTS = `HEAD`, CREATE = `PUT`, READ = `GET`, DELETE = `DELETE` — ADR 0004.
+    * Значення ключів — рядки UTF-8 до 1024 символів без `/`. Інші спецсимволи
+      (`#`, пробіл, `?`) кодуються в URL як звичайно (`%23`, `%20`, `%3F`).
+    * Координатор сам визначає шард за `md5_64(table + "\x00" + pk)` — ADR 0005.
+      Клієнту не потрібно знати, скільки шардів у кластері.
+servers:
+  - url: http://localhost:8080
+    description: Локальний запуск
+  - url: http://{coordinator_ip}:8080
+    description: Координатор у стеку kv-app
+    variables:
+      coordinator_ip:
+        default: 0.0.0.0
+tags:
+  - name: tables
+    description: Реєстрація та опис таблиць
+  - name: items
+    description: Операції над записами (EXISTS, CREATE, READ, DELETE)
+  - name: cluster
+    description: Реєстрація шардів і стан кільця
+  - name: ops
+    description: Службові ендпоінти
+
+paths:
+  /tables:
+    post:
+      tags: [tables]
+      operationId: createTable
+      summary: Зареєструвати таблицю
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TableDefinition' }
+            examples:
+              compound:
+                summary: Складений ключ (partition + sort)
+                value: { name: orders, partition_key: customer_id, sort_key: created_at }
+              simple:
+                summary: Лише partition key (YCSB)
+                value: { name: usertable, partition_key: key }
+      responses:
+        '201':
+          description: Таблицю створено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TableDefinition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Таблиця з таким ім'ям уже існує (`table_exists`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    get:
+      tags: [tables]
+      operationId: listTables
+      summary: Список таблиць
+      responses:
+        '200':
+          description: Усі зареєстровані таблиці
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tables]
+                properties:
+                  tables:
+                    type: array
+                    items: { $ref: '#/components/schemas/TableDefinition' }
+
+  /tables/{table}:
+    parameters:
+      - $ref: '#/components/parameters/Table'
+    get:
+      tags: [tables]
+      operationId: getTable
+      summary: Опис таблиці
+      responses:
+        '200':
+          description: Опис таблиці
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TableDefinition' }
+        '404': { $ref: '#/components/responses/TableNotFound' }
+
+  /tables/{table}/items/{pk}:
+    description: Запис у таблиці **без** sort key. Для таблиці із sort key ці операції повертають `400` (`sort_key_required`).
+    parameters:
+      - $ref: '#/components/parameters/Table'
+      - $ref: '#/components/parameters/PartitionKey'
+    head:
+      tags: [items]
+      operationId: itemExists
+      summary: EXISTS — чи є запис
+      responses:
+        '200': { description: Запис існує (без тіла) }
+        '400': { description: Неправильна адреса (без тіла) }
+        '404': { description: Запису або таблиці немає (без тіла) }
+        '503': { description: Шард-власник недоступний (без тіла) }
+    get:
+      tags: [items]
+      operationId: getItem
+      summary: READ — прочитати запис
+      responses:
+        '200': { $ref: '#/components/responses/ItemFound' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/ItemNotFound' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+    put:
+      tags: [items]
+      operationId: putItem
+      summary: CREATE — записати (або перезаписати) значення
+      requestBody: { $ref: '#/components/requestBodies/ItemValue' }
+      responses:
+        '200': { $ref: '#/components/responses/ItemOverwritten' }
+        '201': { $ref: '#/components/responses/ItemCreated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/TableNotFound' }
+        '413': { $ref: '#/components/responses/ValueTooLarge' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+    delete:
+      tags: [items]
+      operationId: deleteItem
+      summary: DELETE — видалити запис
+      responses:
+        '204': { description: Запис видалено }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/ItemNotFound' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+
+  /tables/{table}/items/{pk}/{sk}:
+    description: Запис у таблиці **із** sort key. Для таблиці без sort key ці операції повертають `400` (`unexpected_sort_key`).
+    parameters:
+      - $ref: '#/components/parameters/Table'
+      - $ref: '#/components/parameters/PartitionKey'
+      - $ref: '#/components/parameters/SortKey'
+    head:
+      tags: [items]
+      operationId: itemExistsWithSortKey
+      summary: EXISTS — чи є запис
+      responses:
+        '200': { description: Запис існує (без тіла) }
+        '400': { description: Неправильна адреса (без тіла) }
+        '404': { description: Запису або таблиці немає (без тіла) }
+        '503': { description: Шард-власник недоступний (без тіла) }
+    get:
+      tags: [items]
+      operationId: getItemWithSortKey
+      summary: READ — прочитати запис
+      responses:
+        '200': { $ref: '#/components/responses/ItemFound' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/ItemNotFound' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+    put:
+      tags: [items]
+      operationId: putItemWithSortKey
+      summary: CREATE — записати (або перезаписати) значення
+      requestBody: { $ref: '#/components/requestBodies/ItemValue' }
+      responses:
+        '200': { $ref: '#/components/responses/ItemOverwritten' }
+        '201': { $ref: '#/components/responses/ItemCreated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/TableNotFound' }
+        '413': { $ref: '#/components/responses/ValueTooLarge' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+    delete:
+      tags: [items]
+      operationId: deleteItemWithSortKey
+      summary: DELETE — видалити запис
+      responses:
+        '204': { description: Запис видалено }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/ItemNotFound' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+
+  /tables/{table}/partitions/{pk}:
+    parameters:
+      - $ref: '#/components/parameters/Table'
+      - $ref: '#/components/parameters/PartitionKey'
+    get:
+      tags: [items]
+      operationId: queryPartition
+      summary: Записи одного partition key, впорядковані за sort key
+      description: |
+        Виконується одним шардом, бо всі записи одного `pk` лежать разом (ADR 0006).
+        Діапазон напіввідкритий: `sk_from <= sk < sk_to`. Для продовження передайте
+        `next_sk_from` з відповіді як `sk_from`.
+      parameters:
+        - name: sk_from
+          in: query
+          description: Нижня межа sort key (включно)
+          schema: { $ref: '#/components/schemas/KeyValue' }
+        - name: sk_to
+          in: query
+          description: Верхня межа sort key (виключно)
+          schema: { $ref: '#/components/schemas/KeyValue' }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 100 }
+      responses:
+        '200':
+          description: Сторінка записів
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/TableNotFound' }
+        '503': { $ref: '#/components/responses/ShardUnavailable' }
+
+  /cluster/shards:
+    post:
+      tags: [cluster]
+      operationId: registerShard
+      summary: Зареєструвати шард / heartbeat
+      description: |
+        Шард викликає цей ендпоінт при старті та кожні 10 секунд. Повторний виклик із тим самим
+        `shard_id` лише оновлює `url` і `last_seen`. Новий `shard_id` додає 128 vnodes у кільце
+        і запускає міграцію ключів, власником яких став новий шард.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShardRegistration' }
+            example: { shard_id: shard-a, url: 'http://10.7.10.25:8081' }
+      responses:
+        '200':
+          description: Шард уже був у кільці (heartbeat)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Shard' }
+        '201':
+          description: Новий шард додано в кільце
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Shard' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    get:
+      tags: [cluster]
+      operationId: listShards
+      summary: Шарди і стан кільця
+      responses:
+        '200':
+          description: Поточний стан кластера
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClusterState' }
+
+  /cluster/locate:
+    get:
+      tags: [cluster]
+      operationId: locateKey
+      summary: На якому шарді лежить ключ
+      description: Нічого не читає з шарда, лише рахує хеш і шукає власника в кільці. Зручно для демонстрації розподілу.
+      parameters:
+        - name: table
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/TableName' }
+        - name: pk
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/KeyValue' }
+      responses:
+        '200':
+          description: Власник ключа
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KeyLocation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /health:
+    get:
+      tags: [ops]
+      operationId: health
+      summary: Перевірка, що координатор живий
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+                  mode:
+                    type: string
+                    enum: [single-node, sharded]
+                    description: '`single-node`, поки не зареєстровано жодного шарда'
+
+components:
+  parameters:
+    Table:
+      name: table
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/TableName' }
+    PartitionKey:
+      name: pk
+      in: path
+      required: true
+      description: Значення partition key
+      schema: { $ref: '#/components/schemas/KeyValue' }
+    SortKey:
+      name: sk
+      in: path
+      required: true
+      description: Значення sort key
+      schema: { $ref: '#/components/schemas/KeyValue' }
+
+  requestBodies:
+    ItemValue:
+      required: true
+      description: Значення запису — довільний JSON-об'єкт до 64 KiB
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ItemValue' }
+          example: { total: 10, currency: UAH }
+
+  schemas:
+    TableName:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,64}$'
+      examples: [orders]
+    AttributeName:
+      type: string
+      pattern: '^[A-Za-z_][A-Za-z0-9_]{0,63}$'
+    KeyValue:
+      type: string
+      minLength: 1
+      maxLength: 1024
+      pattern: '^[^/]+$'
+      description: Рядок UTF-8 без `/`. Sort key порівнюється лексикографічно.
+    TableDefinition:
+      type: object
+      additionalProperties: false
+      required: [name, partition_key]
+      properties:
+        name: { $ref: '#/components/schemas/TableName' }
+        partition_key:
+          $ref: '#/components/schemas/AttributeName'
+          description: Ім'я атрибута partition key (визначає шард)
+        sort_key:
+          description: Ім'я атрибута sort key (впорядковує записи всередині партиції); null — таблиця без sort key
+          oneOf:
+            - $ref: '#/components/schemas/AttributeName'
+            - type: 'null'
+    ItemValue:
+      type: object
+      description: Довільний JSON-об'єкт
+      additionalProperties: true
+    Item:
+      type: object
+      required: [table, pk, value]
+      properties:
+        table: { $ref: '#/components/schemas/TableName' }
+        pk: { $ref: '#/components/schemas/KeyValue' }
+        sk:
+          oneOf:
+            - $ref: '#/components/schemas/KeyValue'
+            - type: 'null'
+        value: { $ref: '#/components/schemas/ItemValue' }
+    ItemPage:
+      type: object
+      required: [items, next_sk_from]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Item' }
+        next_sk_from:
+          description: sort key, з якого почати наступну сторінку; null — більше записів немає
+          oneOf:
+            - $ref: '#/components/schemas/KeyValue'
+            - type: 'null'
+    ShardRegistration:
+      type: object
+      additionalProperties: false
+      required: [shard_id, url]
+      properties:
+        shard_id:
+          type: string
+          pattern: '^[A-Za-z0-9_.:-]{1,128}$'
+          description: Стабільний ідентифікатор; від нього залежать позиції vnodes у кільці
+        url:
+          type: string
+          format: uri
+          description: Базова адреса внутрішнього API шарда
+    Shard:
+      type: object
+      required: [shard_id, url, last_seen]
+      properties:
+        shard_id: { type: string }
+        url: { type: string, format: uri }
+        last_seen: { type: string, format: date-time }
+    ClusterState:
+      type: object
+      required: [mode, vnodes_per_shard, ring_points, shards, migration]
+      properties:
+        mode: { type: string, enum: [single-node, sharded] }
+        vnodes_per_shard: { type: integer, examples: [128] }
+        ring_points: { type: integer, description: 'Кількість точок у кільці = шарди × vnodes' }
+        shards:
+          type: array
+          items: { $ref: '#/components/schemas/Shard' }
+        migration:
+          type: object
+          required: [in_progress, moved_items]
+          properties:
+            in_progress: { type: boolean }
+            moved_items: { type: integer }
+    KeyLocation:
+      type: object
+      required: [table, pk, hash, shard_id]
+      properties:
+        table: { type: string }
+        pk: { type: string }
+        hash:
+          type: string
+          description: 64-бітний хеш у hex (позиція на кільці)
+          examples: ['9f86d081884c7d65']
+        shard_id:
+          type: ['string', 'null']
+          description: null — у режимі single-node
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum:
+            - bad_request
+            - table_exists
+            - table_not_found
+            - item_not_found
+            - sort_key_required
+            - unexpected_sort_key
+            - value_too_large
+            - shard_unavailable
+        message: { type: string }
+        shard_id: { type: string, description: 'Лише для shard_unavailable' }
+
+  responses:
+    ItemFound:
+      description: Запис знайдено
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Item' }
+    ItemCreated:
+      description: Запис створено
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Item' }
+    ItemOverwritten:
+      description: Існуючий запис перезаписано
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Item' }
+    BadRequest:
+      description: Некоректний запит (`bad_request`, `sort_key_required`, `unexpected_sort_key`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TableNotFound:
+      description: Таблиці не існує (`table_not_found`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ItemNotFound:
+      description: Запису (`item_not_found`) або таблиці (`table_not_found`) не існує
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValueTooLarge:
+      description: Значення більше за 64 KiB (`value_too_large`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ShardUnavailable:
+      description: Шард-власник ключа не відповідає (`shard_unavailable`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
