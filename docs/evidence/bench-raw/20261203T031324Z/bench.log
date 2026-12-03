@@ -1,0 +1,444 @@
++ dnf install -y -q java-17-amazon-corretto-devel
+
+Installed:
+  alsa-lib-1.2.7.2-1.amzn2023.0.5.x86_64                                        
+  cairo-1.18.0-4.amzn2023.0.3.x86_64                                            
+  dejavu-sans-fonts-2.37-16.amzn2023.0.2.noarch                                 
+  dejavu-sans-mono-fonts-2.37-16.amzn2023.0.2.noarch                            
+  dejavu-serif-fonts-2.37-16.amzn2023.0.2.noarch                                
+  fontconfig-2.13.94-2.amzn2023.0.2.x86_64                                      
+  fonts-filesystem-1:2.0.5-12.amzn2023.0.2.noarch                               
+  freetype-2.13.2-5.amzn2023.0.2.x86_64                                         
+  google-noto-fonts-common-20240401-1.amzn2023.0.2.noarch                       
+  google-noto-sans-vf-fonts-20240401-1.amzn2023.0.2.noarch                      
+  graphite2-1.3.14-7.amzn2023.0.3.x86_64                                        
+  harfbuzz-7.0.0-2.amzn2023.0.2.x86_64                                          
+  java-17-amazon-corretto-devel-1:17.0.21.1.2-1.amzn2023.1.x86_64               
+  java-17-amazon-corretto-headless-1:17.0.21.1.2-1.amzn2023.1.x86_64            
+  javapackages-filesystem-6.0.0-7.amzn2023.0.6.noarch                           
+  langpacks-core-font-en-3.0-21.amzn2023.0.4.noarch                             
+  libX11-1.8.10-2.amzn2023.0.3.x86_64                                           
+  libX11-common-1.8.10-2.amzn2023.0.3.noarch                                    
+  libXau-1.0.11-6.amzn2023.0.1.x86_64                                           
+  libXext-1.3.6-1.amzn2023.0.1.x86_64                                           
+  libXrender-0.9.11-6.amzn2023.0.2.x86_64                                       
+  libbrotli-1.1.0-1.amzn2023.0.2.x86_64                                         
+  libjpeg-turbo-2.1.4-2.amzn2023.0.5.x86_64                                     
+  libpng-2:1.6.37-10.amzn2023.0.13.x86_64                                       
+  libxcb-1.17.0-1.amzn2023.0.1.x86_64                                           
+  pixman-0.43.4-1.amzn2023.0.4.x86_64                                           
+  xml-common-0.6.3-56.amzn2023.0.2.noarch                                       
+
++ M=https://repo1.maven.org/maven2
++ for j in site/ycsb/core/0.17.0/core-0.17.0.jar org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
+++ basename site/ycsb/core/0.17.0/core-0.17.0.jar
++ curl -sSf -o lib/core-0.17.0.jar https://repo1.maven.org/maven2/site/ycsb/core/0.17.0/core-0.17.0.jar
++ for j in site/ycsb/core/0.17.0/core-0.17.0.jar org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
+++ basename org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar
++ curl -sSf -o lib/HdrHistogram-2.1.4.jar https://repo1.maven.org/maven2/org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar
++ for j in site/ycsb/core/0.17.0/core-0.17.0.jar org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
+++ basename org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar
++ curl -sSf -o lib/htrace-core4-4.1.0-incubating.jar https://repo1.maven.org/maven2/org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar
++ for j in site/ycsb/core/0.17.0/core-0.17.0.jar org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
+++ basename org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar
++ curl -sSf -o lib/jackson-core-asl-1.9.4.jar https://repo1.maven.org/maven2/org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar
++ for j in site/ycsb/core/0.17.0/core-0.17.0.jar org/hdrhistogram/HdrHistogram/2.1.4/HdrHistogram-2.1.4.jar org/apache/htrace/htrace-core4/4.1.0-incubating/htrace-core4-4.1.0-incubating.jar org/codehaus/jackson/jackson-core-asl/1.9.4/jackson-core-asl-1.9.4.jar org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
+++ basename org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
++ curl -sSf -o lib/jackson-mapper-asl-1.9.4.jar https://repo1.maven.org/maven2/org/codehaus/jackson/jackson-mapper-asl/1.9.4/jackson-mapper-asl-1.9.4.jar
++ aws s3 cp --recursive s3://kv-artifacts-<account-id>-us-east-1/bench-src/ src/
+Completed 353 Bytes/6.6 KiB (5.7 KiB/s) with 3 file(s) remainingdownload: s3://kv-artifacts-<account-id>-us-east-1/bench-src/workloads/workloadc to src/workloads/workloadc
+Completed 353 Bytes/6.6 KiB (5.7 KiB/s) with 2 file(s) remainingCompleted 881 Bytes/6.6 KiB (12.2 KiB/s) with 2 file(s) remainingdownload: s3://kv-artifacts-<account-id>-us-east-1/bench-src/workloads/workloada to src/workloads/workloada
+Completed 881 Bytes/6.6 KiB (12.2 KiB/s) with 1 file(s) remainingCompleted 6.6 KiB/6.6 KiB (49.4 KiB/s) with 1 file(s) remaining  download: s3://kv-artifacts-<account-id>-us-east-1/bench-src/ycsb/src/kvstore/KvStoreClient.java to src/ycsb/src/kvstore/KvStoreClient.java
++ javac -d classes -cp 'lib/*' src/ycsb/src/kvstore/KvStoreClient.java
++++ curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60'
+++ curl -s -H 'X-aws-ec2-metadata-token: AQAEAJ_97PdciY1ggBgSewKlQ9bL2WzSU-Frkg7aAqODZNTkVEcbcQ==' http://169.254.169.254/latest/meta-data/instance-type
++ echo 'client: t3.medium'
+++ nproc
++ echo 'nproc: 2'
++ java -version
++ head -1
+++ date -u +%FT%TZ
++ echo 'date: 2026-12-03T03:14:31Z'
++ curl -s http://10.7.0.50:8080/cluster/shards
++ ycsb -load -P src/workloads/workloada -p maxexecutiontime=0 -p core_workload_insertion_retry_limit=5 -p core_workload_insertion_retry_interval=1 -threads 32 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -load -P src/workloads/workloada -p maxexecutiontime=0 -p core_workload_insertion_retry_limit=5 -p core_workload_insertion_retry_interval=1 -threads 32 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -load -P src/workloads/workloada -p maxexecutiontime=0 -p core_workload_insertion_retry_limit=5 -p core_workload_insertion_retry_interval=1 -threads 32 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+2026-12-03 03:14:32:387 0 sec: 0 operations; est completion in 0 second 
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:14:42:388 10 sec: 1645 operations; 164.5 current ops/sec; est completion in 9 minutes [INSERT: Count=1645, Max=897023, Min=50528, Avg=175873.84, 90=329727, 99=569855, 99.9=772095, 99.99=897023] 
+2026-12-03 03:14:52:387 20 sec: 3453 operations; 180.8 current ops/sec; est completion in 9 minutes [INSERT: Count=1808, Max=1274879, Min=53344, Avg=176727.26, 90=334335, 99=616959, 99.9=910335, 99.99=1274879] 
+2026-12-03 03:15:02:387 30 sec: 4904 operations; 145.1 current ops/sec; est completion in 9 minutes [INSERT: Count=1451, Max=1272831, Min=54144, Avg=208461.78, 90=406527, 99=860671, 99.9=1248255, 99.99=1272831] 
+2026-12-03 03:15:12:387 40 sec: 6544 operations; 164 current ops/sec; est completion in 9 minutes [INSERT: Count=1640, Max=2723839, Min=53088, Avg=206170.32, 90=388607, 99=1457151, 99.9=2014207, 99.99=2723839] 
+2026-12-03 03:15:22:387 50 sec: 8315 operations; 177.1 current ops/sec; est completion in 9 minutes [INSERT: Count=1771, Max=1085439, Min=55808, Avg=180229.15, 90=341503, 99=651775, 99.9=867839, 99.99=1085439] 
+2026-12-03 03:15:32:387 60 sec: 10016 operations; 170.1 current ops/sec; est completion in 9 minutes [INSERT: Count=1701, Max=1217535, Min=56512, Avg=188025.04, 90=359935, 99=707071, 99.9=970751, 99.99=1217535] 
+2026-12-03 03:15:42:387 70 sec: 11697 operations; 168.1 current ops/sec; est completion in 8 minutes [INSERT: Count=1681, Max=1469439, Min=52544, Avg=190029.1, 90=361727, 99=705535, 99.9=1163263, 99.99=1469439] 
+2026-12-03 03:15:52:387 80 sec: 13391 operations; 169.4 current ops/sec; est completion in 8 minutes [INSERT: Count=1694, Max=1010175, Min=58272, Avg=189438.89, 90=375039, 99=691711, 99.9=978943, 99.99=1010175] 
+2026-12-03 03:16:02:387 90 sec: 15147 operations; 175.6 current ops/sec; est completion in 8 minutes [INSERT: Count=1756, Max=1348607, Min=54848, Avg=179798.84, 90=354047, 99=702463, 99.9=1001471, 99.99=1348607] 
+2026-12-03 03:16:12:387 100 sec: 16933 operations; 178.6 current ops/sec; est completion in 8 minutes [INSERT: Count=1786, Max=1546239, Min=55200, Avg=181744.72, 90=342015, 99=616959, 99.9=1130495, 99.99=1546239] 
+2026-12-03 03:16:22:387 110 sec: 18618 operations; 168.5 current ops/sec; est completion in 8 minutes [INSERT: Count=1685, Max=1562623, Min=57472, Avg=189537.09, 90=359935, 99=755711, 99.9=1028607, 99.99=1562623] 
+2026-12-03 03:16:32:387 120 sec: 20492 operations; 187.4 current ops/sec; est completion in 7 minutes [INSERT: Count=1874, Max=913919, Min=51840, Avg=170988.34, 90=322815, 99=611839, 99.9=822783, 99.99=913919] 
+2026-12-03 03:16:42:387 130 sec: 22254 operations; 176.2 current ops/sec; est completion in 7 minutes [INSERT: Count=1762, Max=1000447, Min=53280, Avg=181606.07, 90=362495, 99=616959, 99.9=879615, 99.99=1000447] 
+2026-12-03 03:16:52:387 140 sec: 24065 operations; 181.1 current ops/sec; est completion in 7 minutes [INSERT: Count=1811, Max=907263, Min=50048, Avg=176229.89, 90=332799, 99=595967, 99.9=759295, 99.99=907263] 
+2026-12-03 03:17:02:387 150 sec: 25751 operations; 168.6 current ops/sec; est completion in 7 minutes [INSERT: Count=1686, Max=1225727, Min=45632, Avg=187703.34, 90=373247, 99=751615, 99.9=995839, 99.99=1225727] 
+2026-12-03 03:17:12:387 160 sec: 27451 operations; 170 current ops/sec; est completion in 7 minutes [INSERT: Count=1700, Max=1068031, Min=50656, Avg=190870.08, 90=367871, 99=710143, 99.9=1012223, 99.99=1068031] 
+2026-12-03 03:17:22:387 170 sec: 29306 operations; 185.5 current ops/sec; est completion in 6 minutes [INSERT: Count=1855, Max=848383, Min=49376, Avg=172477.68, 90=324351, 99=601087, 99.9=815103, 99.99=848383] 
+2026-12-03 03:17:32:387 180 sec: 31133 operations; 182.7 current ops/sec; est completion in 6 minutes [INSERT: Count=1827, Max=1074175, Min=55424, Avg=175186.95, 90=336895, 99=584191, 99.9=916991, 99.99=1074175] 
+2026-12-03 03:17:42:387 190 sec: 32990 operations; 185.7 current ops/sec; est completion in 6 minutes [INSERT: Count=1857, Max=878591, Min=56672, Avg=171949.1, 90=329215, 99=593919, 99.9=815615, 99.99=878591] 
+2026-12-03 03:17:52:387 200 sec: 34714 operations; 172.4 current ops/sec; est completion in 6 minutes [INSERT: Count=1724, Max=1017343, Min=55840, Avg=185694.88, 90=352767, 99=669183, 99.9=928255, 99.99=1017343] 
+2026-12-03 03:18:02:387 210 sec: 36418 operations; 170.4 current ops/sec; est completion in 6 minutes [INSERT: Count=1704, Max=1428479, Min=46400, Avg=176351.61, 90=337151, 99=659967, 99.9=1228799, 99.99=1428479] 
+2026-12-03 03:18:12:387 220 sec: 37914 operations; 149.6 current ops/sec; est completion in 6 minutes [INSERT: Count=1496, Max=2301951, Min=55840, Avg=226549.34, 90=431871, 99=1399807, 99.9=2029567, 99.99=2301951] 
+2026-12-03 03:18:22:387 230 sec: 39642 operations; 172.8 current ops/sec; est completion in 5 minutes [INSERT: Count=1728, Max=980991, Min=53376, Avg=185155.21, 90=338175, 99=660479, 99.9=937471, 99.99=980991] 
+2026-12-03 03:18:32:387 240 sec: 41432 operations; 179 current ops/sec; est completion in 5 minutes [INSERT: Count=1790, Max=1539071, Min=55712, Avg=179123.53, 90=328191, 99=674303, 99.9=984063, 99.99=1539071] 
+2026-12-03 03:18:42:387 250 sec: 43232 operations; 180 current ops/sec; est completion in 5 minutes [INSERT: Count=1800, Max=960511, Min=51680, Avg=177371.56, 90=344831, 99=622591, 99.9=940543, 99.99=960511] 
+2026-12-03 03:18:52:387 260 sec: 45013 operations; 178.1 current ops/sec; est completion in 5 minutes [INSERT: Count=1781, Max=966655, Min=53920, Avg=180410.72, 90=348415, 99=629247, 99.9=795135, 99.99=966655] 
+2026-12-03 03:19:02:387 270 sec: 46668 operations; 165.5 current ops/sec; est completion in 5 minutes [INSERT: Count=1655, Max=1128447, Min=54464, Avg=184840.54, 90=358655, 99=738303, 99.9=1084415, 99.99=1128447] 
+2026-12-03 03:19:12:387 280 sec: 48217 operations; 154.9 current ops/sec; est completion in 5 minutes [INSERT: Count=1549, Max=1650687, Min=54656, Avg=215663.42, 90=406783, 99=1016831, 99.9=1567743, 99.99=1650687] 
+2026-12-03 03:19:22:387 290 sec: 50006 operations; 178.9 current ops/sec; est completion in 4 minutes [INSERT: Count=1789, Max=1404927, Min=54592, Avg=178389.98, 90=332799, 99=639999, 99.9=918015, 99.99=1404927] 
+2026-12-03 03:19:32:387 300 sec: 51808 operations; 180.2 current ops/sec; est completion in 4 minutes [INSERT: Count=1802, Max=798207, Min=47712, Avg=177736.07, 90=336639, 99=609279, 99.9=715263, 99.99=798207] 
+2026-12-03 03:19:42:387 310 sec: 53459 operations; 165.1 current ops/sec; est completion in 4 minutes [INSERT: Count=1651, Max=1008127, Min=60416, Avg=193168.23, 90=364799, 99=685567, 99.9=954367, 99.99=1008127] 
+2026-12-03 03:19:52:387 320 sec: 55156 operations; 169.7 current ops/sec; est completion in 4 minutes [INSERT: Count=1697, Max=1151999, Min=57088, Avg=189694.93, 90=357375, 99=664063, 99.9=941055, 99.99=1151999] 
+2026-12-03 03:20:02:387 330 sec: 56739 operations; 158.3 current ops/sec; est completion in 4 minutes [INSERT: Count=1583, Max=1229823, Min=57280, Avg=192544.54, 90=365311, 99=727551, 99.9=1080319, 99.99=1229823] 
+2026-12-03 03:20:12:387 340 sec: 58377 operations; 163.8 current ops/sec; est completion in 4 minutes [INSERT: Count=1638, Max=1856511, Min=55616, Avg=204524.94, 90=388095, 99=1037823, 99.9=1774591, 99.99=1856511] 
+2026-12-03 03:20:22:387 350 sec: 60153 operations; 177.6 current ops/sec; est completion in 3 minutes [INSERT: Count=1776, Max=1238015, Min=53792, Avg=179782.9, 90=334079, 99=625663, 99.9=1072127, 99.99=1238015] 
+2026-12-03 03:20:32:387 360 sec: 61935 operations; 178.2 current ops/sec; est completion in 3 minutes [INSERT: Count=1782, Max=1077247, Min=53696, Avg=179423.2, 90=341759, 99=638975, 99.9=798207, 99.99=1077247] 
+2026-12-03 03:20:42:387 370 sec: 63709 operations; 177.4 current ops/sec; est completion in 3 minutes [INSERT: Count=1774, Max=953855, Min=59424, Avg=180661.38, 90=338687, 99=603135, 99.9=852991, 99.99=953855] 
+2026-12-03 03:20:52:387 380 sec: 65471 operations; 176.2 current ops/sec; est completion in 3 minutes [INSERT: Count=1762, Max=1026559, Min=58176, Avg=181078.77, 90=347391, 99=669695, 99.9=970239, 99.99=1026559] 
+2026-12-03 03:21:02:387 390 sec: 66944 operations; 147.3 current ops/sec; est completion in 3 minutes [INSERT: Count=1473, Max=1489919, Min=59424, Avg=213447.45, 90=410623, 99=803327, 99.9=1370111, 99.99=1489919] 
+2026-12-03 03:21:12:387 400 sec: 68718 operations; 177.4 current ops/sec; est completion in 3 minutes [INSERT: Count=1774, Max=1435647, Min=45856, Avg=183612.04, 90=341503, 99=694783, 99.9=1079295, 99.99=1435647] 
+2026-12-03 03:21:22:387 410 sec: 70403 operations; 168.5 current ops/sec; est completion in 2 minutes [INSERT: Count=1685, Max=1031679, Min=52320, Avg=190097.69, 90=358143, 99=695295, 99.9=967167, 99.99=1031679] 
+2026-12-03 03:21:32:387 420 sec: 72131 operations; 172.8 current ops/sec; est completion in 2 minutes [INSERT: Count=1728, Max=1427455, Min=49504, Avg=185094.75, 90=359935, 99=654847, 99.9=1047551, 99.99=1427455] 
+2026-12-03 03:21:42:387 430 sec: 73888 operations; 175.7 current ops/sec; est completion in 2 minutes [INSERT: Count=1757, Max=1041919, Min=53664, Avg=181913.26, 90=342527, 99=650239, 99.9=948735, 99.99=1041919] 
+2026-12-03 03:21:52:387 440 sec: 75730 operations; 184.2 current ops/sec; est completion in 2 minutes [INSERT: Count=1842, Max=816639, Min=52544, Avg=173852.25, 90=328703, 99=608767, 99.9=772095, 99.99=816639] 
+2026-12-03 03:22:02:387 450 sec: 77256 operations; 152.6 current ops/sec; est completion in 2 minutes [INSERT: Count=1526, Max=1397759, Min=54528, Avg=205152.72, 90=393471, 99=687615, 99.9=1092607, 99.99=1397759] 
+2026-12-03 03:22:12:387 460 sec: 78927 operations; 167.1 current ops/sec; est completion in 2 minutes [INSERT: Count=1671, Max=1517567, Min=52736, Avg=195660.95, 90=372479, 99=806911, 99.9=1271807, 99.99=1517567] 
+2026-12-03 03:22:22:387 470 sec: 80660 operations; 173.3 current ops/sec; est completion in 1 minute [INSERT: Count=1733, Max=1094655, Min=51584, Avg=184599.28, 90=353023, 99=696831, 99.9=912895, 99.99=1094655] 
+2026-12-03 03:22:32:387 480 sec: 82563 operations; 190.3 current ops/sec; est completion in 1 minute [INSERT: Count=1903, Max=812543, Min=55200, Avg=168084.25, 90=325119, 99=526847, 99.9=739327, 99.99=812543] 
+2026-12-03 03:22:42:387 490 sec: 84435 operations; 187.2 current ops/sec; est completion in 1 minute [INSERT: Count=1872, Max=1074175, Min=55040, Avg=170955.46, 90=325631, 99=595455, 99.9=811007, 99.99=1074175] 
+2026-12-03 03:22:52:387 500 sec: 86305 operations; 187 current ops/sec; est completion in 1 minute [INSERT: Count=1870, Max=1225727, Min=52512, Avg=171552.21, 90=324863, 99=647679, 99.9=996351, 99.99=1225727] 
+2026-12-03 03:23:02:387 510 sec: 87951 operations; 164.6 current ops/sec; est completion in 1 minute [INSERT: Count=1646, Max=1888255, Min=54304, Avg=188965.96, 90=370943, 99=705535, 99.9=1059839, 99.99=1888255] 
+2026-12-03 03:23:12:387 520 sec: 89837 operations; 188.6 current ops/sec; est completion in 59 seconds [INSERT: Count=1886, Max=1252351, Min=56384, Avg=174343.05, 90=337407, 99=656895, 99.9=1097727, 99.99=1252351] 
+2026-12-03 03:23:22:387 530 sec: 91730 operations; 189.3 current ops/sec; est completion in 48 seconds [INSERT: Count=1893, Max=1118207, Min=55552, Avg=169170.81, 90=317951, 99=639487, 99.9=987135, 99.99=1118207] 
+2026-12-03 03:23:32:387 540 sec: 93607 operations; 187.7 current ops/sec; est completion in 37 seconds [INSERT: Count=1877, Max=1025535, Min=53120, Avg=170102.92, 90=328447, 99=600575, 99.9=941567, 99.99=1025535] 
+2026-12-03 03:23:42:387 550 sec: 95395 operations; 178.8 current ops/sec; est completion in 27 seconds [INSERT: Count=1788, Max=1225727, Min=56160, Avg=178690.99, 90=340223, 99=588287, 99.9=893951, 99.99=1225727] 
+2026-12-03 03:23:52:387 560 sec: 97028 operations; 163.3 current ops/sec; est completion in 18 seconds [INSERT: Count=1633, Max=1314815, Min=52064, Avg=197018.4, 90=380415, 99=702975, 99.9=1039871, 99.99=1314815] 
+2026-12-03 03:24:02:387 570 sec: 98568 operations; 154 current ops/sec; est completion in 9 second [CLEANUP: Count=2, Max=4, Min=1, Avg=2.5, 90=4, 99=4, 99.9=4, 99.99=4] [INSERT: Count=1540, Max=1258495, Min=55200, Avg=195568.86, 90=388351, 99=771071, 99.9=1158143, 99.99=1258495] 
+Retrying insertion, retry count: 1
+2026-12-03 03:24:10:998 578 sec: 100000 operations; 166.3 current ops/sec; [CLEANUP: Count=30, Max=2, Min=0, Avg=0.93, 90=1, 99=2, 99.9=2, 99.99=2] [INSERT: Count=1432, Max=2467839, Min=6160, Avg=132546.39, 90=231039, 99=1093631, 99.9=2248703, 99.99=2467839] [INSERT-FAILED: Count=1, Max=120127, Min=120064, Avg=120096, 90=120127, 99=120127, 99.9=120127, 99.99=120127] 
++ curl -s http://10.7.0.50:8080/cluster/stats
++ for wl in a c
++ for t in $THREADS
++ ycsb -t -P src/workloads/workloada -threads 1 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -t -P src/workloads/workloada -threads 1 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -t -P src/workloads/workloada -threads 1 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+Maximum execution time specified as: 60 secs
+2026-12-03 03:24:11:746 0 sec: 0 operations; est completion in 0 second 
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:24:21:746 10 sec: 1409 operations; 140.9 current ops/sec; est completion in 8 days 5 hours [READ: Count=695, Max=35359, Min=4616, Avg=6466.98, 90=7707, 99=9591, 99.9=17839, 99.99=35359] [UPDATE: Count=714, Max=55391, Min=4808, Avg=6933.46, 90=8111, 99=11031, 99.9=53087, 99.99=55391] 
+2026-12-03 03:24:31:746 20 sec: 3150 operations; 174.1 current ops/sec; est completion in 7 days 8 hours [READ: Count=888, Max=7491, Min=4484, Avg=5481.9, 90=6051, 99=6715, 99.9=7195, 99.99=7491] [UPDATE: Count=853, Max=48447, Min=4768, Avg=5998.01, 90=6387, 99=7287, 99.9=48063, 99.99=48447] 
+2026-12-03 03:24:41:746 30 sec: 4927 operations; 177.7 current ops/sec; est completion in 7 days 1 hour [READ: Count=884, Max=12431, Min=4328, Avg=5381.39, 90=5903, 99=6351, 99.9=11183, 99.99=12431] [UPDATE: Count=894, Max=49311, Min=4628, Avg=5814.05, 90=6203, 99=6787, 99.9=38559, 99.99=49311] 
+2026-12-03 03:24:51:746 40 sec: 6650 operations; 172.3 current ops/sec; est completion in 6 days 23 hours [READ: Count=856, Max=28319, Min=4452, Avg=5566.16, 90=6115, 99=7379, 99.9=9895, 99.99=28319] [UPDATE: Count=866, Max=46911, Min=4776, Avg=5991.91, 90=6403, 99=7495, 99.9=44959, 99.99=46911] 
+2026-12-03 03:25:01:747 50 sec: 8338 operations; 168.8 current ops/sec; est completion in 6 days 22 hours [READ: Count=836, Max=45695, Min=4264, Avg=5677.27, 90=5895, 99=18287, 99.9=45023, 99.99=45695] [UPDATE: Count=852, Max=101375, Min=4460, Avg=6134.1, 90=6223, 99=20047, 99.9=73215, 99.99=101375] 
+Maximum time elapsed. Requesting stop for the workload.
+Stop requested for workload. Now Joining!
+2026-12-03 03:25:11:746 60 sec: 9907 operations; 156.9 current ops/sec; est completion in 7 days [READ: Count=760, Max=76159, Min=4292, Avg=6223.86, 90=6391, 99=19999, 99.9=75711, 99.99=76159] [UPDATE: Count=809, Max=54111, Min=4568, Avg=6482.44, 90=6915, 99=24639, 99.9=48799, 99.99=54111] 
+2026-12-03 03:25:11:755 60 sec: 9908 operations; 111.11 current ops/sec; est completion in 7 days [READ: Count=1, Max=7767, Min=7764, Avg=7766, 90=7767, 99=7767, 99.9=7767, 99.99=7767] [CLEANUP: Count=1, Max=2, Min=2, Avg=2, 90=2, 99=2, 99.9=2, 99.99=2] [UPDATE: Count=0, Max=0, Min=9223372036854775807, Avg=NaN, 90=0, 99=0, 99.9=0, 99.99=0] 
++ for t in $THREADS
++ ycsb -t -P src/workloads/workloada -threads 16 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -t -P src/workloads/workloada -threads 16 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -t -P src/workloads/workloada -threads 16 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+2026-12-03 03:25:12:461 0 sec: 0 operations; est completion in 0 second 
+Maximum execution time specified as: 60 secs
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:25:22:461 10 sec: 1960 operations; 196 current ops/sec; est completion in 5 days 21 hours [READ: Count=941, Max=325631, Min=22128, Avg=74084.47, 90=131583, 99=233215, 99.9=316927, 99.99=325631] [UPDATE: Count=1021, Max=500991, Min=26912, Avg=80607.24, 90=142335, 99=244095, 99.9=310527, 99.99=500991] 
+2026-12-03 03:25:32:461 20 sec: 3984 operations; 202.4 current ops/sec; est completion in 5 days 19 hours [READ: Count=993, Max=469759, Min=26272, Avg=77716, 90=148991, 99=263679, 99.9=400895, 99.99=469759] [UPDATE: Count=1029, Max=507647, Min=23536, Avg=80276.48, 90=137727, 99=265983, 99.9=376831, 99.99=507647] 
+2026-12-03 03:25:42:461 30 sec: 6069 operations; 208.5 current ops/sec; est completion in 5 days 17 hours [READ: Count=1030, Max=370431, Min=26432, Avg=76733.77, 90=143615, 99=260095, 99.9=344319, 99.99=370431] [UPDATE: Count=1055, Max=332799, Min=28400, Avg=76486.14, 90=130111, 99=240639, 99.9=313343, 99.99=332799] 
+2026-12-03 03:25:52:461 40 sec: 8023 operations; 195.4 current ops/sec; est completion in 5 days 18 hours [READ: Count=982, Max=413183, Min=30528, Avg=78515.8, 90=142847, 99=247551, 99.9=373247, 99.99=413183] [UPDATE: Count=973, Max=439295, Min=28560, Avg=85201.62, 90=146047, 99=279551, 99.9=354815, 99.99=439295] 
+2026-12-03 03:26:02:461 50 sec: 9885 operations; 186.2 current ops/sec; est completion in 5 days 20 hours [READ: Count=927, Max=790015, Min=31200, Avg=81605.67, 90=142079, 99=367359, 99.9=637951, 99.99=790015] [UPDATE: Count=934, Max=697855, Min=33504, Avg=85893.43, 90=147967, 99=408319, 99.9=662015, 99.99=697855] 
+2026-12-03 03:26:12:461 60 sec: 11839 operations; 195.4 current ops/sec; est completion in 5 days 20 hours [READ: Count=977, Max=629759, Min=22496, Avg=80542.78, 90=143999, 99=302591, 99.9=584191, 99.99=629759] [UPDATE: Count=977, Max=1440767, Min=29664, Avg=87698.1, 90=152703, 99=340223, 99.9=935423, 99.99=1440767] 
+Maximum time elapsed. Requesting stop for the workload.
+Stop requested for workload. Now Joining!
+2026-12-03 03:26:12:512 60 sec: 11856 operations; 326.92 current ops/sec; est completion in 5 days 20 hours [READ: Count=7, Max=186111, Min=30032, Avg=78572.57, 90=90559, 99=186111, 99.9=186111, 99.99=186111] [CLEANUP: Count=16, Max=2, Min=0, Avg=0.44, 90=1, 99=2, 99.9=2, 99.99=2] [UPDATE: Count=10, Max=139135, Min=32496, Avg=65943.2, 90=104127, 99=139135, 99.9=139135, 99.99=139135] 
++ for t in $THREADS
++ ycsb -t -P src/workloads/workloada -threads 64 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -t -P src/workloads/workloada -threads 64 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -t -P src/workloads/workloada -threads 64 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+2026-12-03 03:26:13:217 0 sec: 0 operations; est completion in 0 second 
+Maximum execution time specified as: 60 secs
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:26:23:217 10 sec: 1345 operations; 134.49 current ops/sec; est completion in 8 days 14 hours [READ: Count=676, Max=3012607, Min=64448, Avg=426771.24, 90=895487, 99=1643519, 99.9=2494463, 99.99=3012607] [UPDATE: Count=670, Max=3325951, Min=75520, Avg=433874.72, 90=902655, 99=1551359, 99.9=1904639, 99.99=3325951] 
+2026-12-03 03:26:33:217 20 sec: 3002 operations; 165.72 current ops/sec; est completion in 7 days 17 hours [READ: Count=807, Max=2559999, Min=74560, Avg=388998.82, 90=777215, 99=1532927, 99.9=1935359, 99.99=2559999] [UPDATE: Count=849, Max=2953215, Min=82432, Avg=391038.04, 90=795647, 99=1713151, 99.9=2740223, 99.99=2953215] 
+2026-12-03 03:26:43:217 30 sec: 4684 operations; 168.2 current ops/sec; est completion in 7 days 9 hours [READ: Count=836, Max=2439167, Min=77376, Avg=352453.78, 90=712191, 99=1415167, 99.9=2297855, 99.99=2439167] [UPDATE: Count=846, Max=1992703, Min=82176, Avg=408782, 90=819711, 99=1584127, 99.9=1889279, 99.99=1992703] 
+2026-12-03 03:26:53:217 40 sec: 6450 operations; 176.6 current ops/sec; est completion in 7 days 4 hours [READ: Count=888, Max=1517567, Min=76160, Avg=349151.68, 90=714751, 99=1208319, 99.9=1507327, 99.99=1517567] [UPDATE: Count=879, Max=2344959, Min=81856, Avg=371068.83, 90=762367, 99=1344511, 99.9=1941503, 99.99=2344959] 
+2026-12-03 03:27:03:217 50 sec: 8053 operations; 160.3 current ops/sec; est completion in 7 days 4 hours [READ: Count=782, Max=2061311, Min=77504, Avg=395059.76, 90=774143, 99=1516543, 99.9=1971199, 99.99=2061311] [UPDATE: Count=820, Max=2326527, Min=84352, Avg=403968.62, 90=786943, 99=1542143, 99.9=1801215, 99.99=2326527] 
+2026-12-03 03:27:13:217 60 sec: 9790 operations; 173.7 current ops/sec; est completion in 7 days 2 hours [READ: Count=869, Max=3282943, Min=75776, Avg=361504.92, 90=712191, 99=1449983, 99.9=2213887, 99.99=3282943] [UPDATE: Count=868, Max=3344383, Min=88960, Avg=375847.41, 90=709631, 99=1442815, 99.9=1911807, 99.99=3344383] 
+Maximum time elapsed. Requesting stop for the workload.
+Stop requested for workload. Now Joining!
+2026-12-03 03:27:13:512 60 sec: 9858 operations; 229.73 current ops/sec; est completion in 7 days 1 hour [READ: Count=29, Max=1287167, Min=102720, Avg=551531.03, 90=1185791, 99=1287167, 99.9=1287167, 99.99=1287167] [CLEANUP: Count=64, Max=2, Min=0, Avg=0.36, 90=1, 99=1, 99.9=2, 99.99=2] [UPDATE: Count=39, Max=872447, Min=104640, Avg=380874.67, 90=681983, 99=872447, 99.9=872447, 99.99=872447] 
++ for wl in a c
++ for t in $THREADS
++ ycsb -t -P src/workloads/workloadc -threads 1 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -t -P src/workloads/workloadc -threads 1 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -t -P src/workloads/workloadc -threads 1 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+2026-12-03 03:27:14:202 0 sec: 0 operations; est completion in 0 second 
+Maximum execution time specified as: 60 secs
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:27:24:202 10 sec: 1485 operations; 148.5 current ops/sec; est completion in 7 days 19 hours [READ: Count=1485, Max=42015, Min=4512, Avg=6374.41, 90=7719, 99=9679, 99.9=31007, 99.99=42015] 
+2026-12-03 03:27:34:201 20 sec: 3262 operations; 177.7 current ops/sec; est completion in 7 days 2 hours [READ: Count=1777, Max=17311, Min=4472, Avg=5604.54, 90=6143, 99=7167, 99.9=9823, 99.99=17311] 
+2026-12-03 03:27:44:201 30 sec: 5091 operations; 182.9 current ops/sec; est completion in 6 days 19 hours [READ: Count=1829, Max=10567, Min=4348, Avg=5447.89, 90=5983, 99=6603, 99.9=9839, 99.99=10567] 
+2026-12-03 03:27:54:201 40 sec: 6968 operations; 187.7 current ops/sec; est completion in 6 days 15 hours [READ: Count=1877, Max=13103, Min=4220, Avg=5302.62, 90=5851, 99=6539, 99.9=10367, 99.99=13103] 
+2026-12-03 03:28:04:201 50 sec: 8565 operations; 159.7 current ops/sec; est completion in 6 days 18 hours [READ: Count=1597, Max=58431, Min=4128, Avg=6230.94, 90=6263, 99=25439, 99.9=44767, 99.99=58431] 
+2026-12-03 03:28:14:201 60 sec: 10471 operations; 190.6 current ops/sec; est completion in 6 days 15 hours [READ: Count=1906, Max=9623, Min=4184, Avg=5224.75, 90=5731, 99=6363, 99.9=7083, 99.99=9623] 
+Maximum time elapsed. Requesting stop for the workload.
+Stop requested for workload. Now Joining!
+2026-12-03 03:28:14:211 60 sec: 10473 operations; 200 current ops/sec; est completion in 6 days 15 hours [READ: Count=2, Max=6583, Min=4988, Avg=5786, 90=6583, 99=6583, 99.9=6583, 99.99=6583] [CLEANUP: Count=1, Max=2, Min=2, Avg=2, 90=2, 99=2, 99.9=2, 99.99=2] 
++ for t in $THREADS
++ ycsb -t -P src/workloads/workloadc -threads 16 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -t -P src/workloads/workloadc -threads 16 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -t -P src/workloads/workloadc -threads 16 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+2026-12-03 03:28:14:916 0 sec: 0 operations; est completion in 0 second 
+Maximum execution time specified as: 60 secs
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:28:24:916 10 sec: 2274 operations; 227.4 current ops/sec; est completion in 5 days 2 hours [READ: Count=2274, Max=315903, Min=11688, Avg=66280.05, 90=115135, 99=228095, 99.9=299007, 99.99=315903] 
+2026-12-03 03:28:34:915 20 sec: 4721 operations; 244.7 current ops/sec; est completion in 4 days 21 hours [READ: Count=2447, Max=364543, Min=26112, Avg=65235.86, 90=116095, 99=217471, 99.9=334847, 99.99=364543] 
+2026-12-03 03:28:44:915 30 sec: 7107 operations; 238.6 current ops/sec; est completion in 4 days 21 hours [READ: Count=2386, Max=362495, Min=26480, Avg=67215.65, 90=121535, 99=229375, 99.9=307455, 99.99=362495] 
+2026-12-03 03:28:54:915 40 sec: 9558 operations; 245.1 current ops/sec; est completion in 4 days 20 hours [READ: Count=2451, Max=276735, Min=27552, Avg=65302.13, 90=118079, 99=210687, 99.9=263423, 99.99=276735] 
+2026-12-03 03:29:04:915 50 sec: 11670 operations; 211.2 current ops/sec; est completion in 4 days 23 hours [READ: Count=2112, Max=765439, Min=27312, Avg=75721.11, 90=133631, 99=323071, 99.9=734719, 99.99=765439] 
+2026-12-03 03:29:14:915 60 sec: 14124 operations; 245.4 current ops/sec; est completion in 4 days 21 hours [READ: Count=2454, Max=394239, Min=26592, Avg=65144.36, 90=114111, 99=210047, 99.9=326143, 99.99=394239] 
+Maximum time elapsed. Requesting stop for the workload.
+Stop requested for workload. Now Joining!
+2026-12-03 03:29:14:971 60 sec: 14144 operations; 357.14 current ops/sec; est completion in 4 days 21 hours [READ: Count=20, Max=219647, Min=29632, Avg=69942.8, 90=163583, 99=219647, 99.9=219647, 99.99=219647] [CLEANUP: Count=16, Max=9, Min=0, Avg=0.75, 90=1, 99=9, 99.9=9, 99.99=9] 
++ for t in $THREADS
++ ycsb -t -P src/workloads/workloadc -threads 64 -s
++ java -cp 'classes:lib/*' site.ycsb.Client -t -P src/workloads/workloadc -threads 64 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+Command line: -t -P src/workloads/workloadc -threads 64 -s -db kvstore.KvStoreClient -p kv.url=http://10.7.0.50:8080
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+2026-12-03 03:29:15:671 0 sec: 0 operations; est completion in 0 second 
+Maximum execution time specified as: 60 secs
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+2026-12-03 03:29:25:672 10 sec: 1479 operations; 147.9 current ops/sec; est completion in 7 days 19 hours [READ: Count=1479, Max=2166783, Min=76800, Avg=396598.24, 90=779263, 99=1472511, 99.9=1943551, 99.99=2166783] 
+2026-12-03 03:29:35:671 20 sec: 3218 operations; 173.9 current ops/sec; est completion in 7 days 4 hours [READ: Count=1739, Max=2168831, Min=75584, Avg=368902.86, 90=745471, 99=1415167, 99.9=1763327, 99.99=2168831] 
+2026-12-03 03:29:45:671 30 sec: 5127 operations; 190.9 current ops/sec; est completion in 6 days 18 hours [READ: Count=1909, Max=1952767, Min=76608, Avg=335896.47, 90=673791, 99=1222655, 99.9=1665023, 99.99=1952767] 
+2026-12-03 03:29:55:671 40 sec: 6884 operations; 175.7 current ops/sec; est completion in 6 days 17 hours [READ: Count=1757, Max=2217983, Min=75584, Avg=364281.68, 90=707583, 99=1282047, 99.9=1898495, 99.99=2217983] 
+2026-12-03 03:30:05:671 50 sec: 8251 operations; 136.7 current ops/sec; est completion in 7 days [READ: Count=1368, Max=4648959, Min=79232, Avg=467584.58, 90=998399, 99=2639871, 99.9=4247551, 99.99=4648959] 
+2026-12-03 03:30:15:671 60 sec: 10124 operations; 187.3 current ops/sec; est completion in 6 days 20 hours [READ: Count=1872, Max=2527231, Min=71424, Avg=341297.28, 90=672767, 99=1364991, 99.9=2209791, 99.99=2527231] 
+Maximum time elapsed. Requesting stop for the workload.
+Stop requested for workload. Now Joining!
+2026-12-03 03:30:15:938 60 sec: 10196 operations; 269.66 current ops/sec; est completion in 6 days 20 hours [READ: Count=72, Max=1203199, Min=74304, Avg=391050.67, 90=712703, 99=1156095, 99.9=1203199, 99.99=1203199] [CLEANUP: Count=64, Max=1, Min=0, Avg=0.36, 90=1, 99=1, 99.9=1, 99.99=1] 
++ curl -s http://10.7.0.50:8080/cluster/stats
++ trap - ERR
++ finish DONE
++ aws s3 cp --recursive /opt/bench/out s3://kv-artifacts-<account-id>-us-east-1/bench/20261203T031324Z/

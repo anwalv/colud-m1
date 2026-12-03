@@ -1,0 +1,13 @@
+# YCSB workload C: read only (100% read), zipfian key popularity. Same as the official workloadc.
+workload=site.ycsb.workloads.CoreWorkload
+recordcount=100000
+operationcount=100000000
+maxexecutiontime=60
+fieldcount=10
+fieldlength=100
+readallfields=true
+readproportion=1
+updateproportion=0
+scanproportion=0
+insertproportion=0
+requestdistribution=zipfian

@@ -1,0 +1,1 @@
+{"mode":"sharded","vnodes_per_shard":128,"ring_points":256,"shards":[{"shard_id":"shard-1","url":"http://10.7.10.140:8081","last_seen":"2026-12-03T03:14:30.095190+00:00"},{"shard_id":"shard-2","url":"http://10.7.11.172:8081","last_seen":"2026-12-03T03:14:31.609670+00:00"}],"migration":{"in_progress":false,"moved_items":0}}
