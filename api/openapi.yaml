@@ -14,6 +14,8 @@ info:
     * Координатор сам визначає шард за `md5_64(table + "\x00" + pk)` — ADR 0005.
       Клієнту не потрібно знати, скільки шардів у кластері.
 servers:
+  - url: /
+    description: Той самий хост, з якого відкрито /docs
   - url: http://localhost:8080
     description: Локальний запуск
   - url: http://{coordinator_ip}:8080

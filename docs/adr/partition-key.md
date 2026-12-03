@@ -47,4 +47,4 @@ shard      = ring.owner(md5_64(hash_input))
 
 ## Де в коді
 
-`app/common/keys.py` (формування `hash_input`), `app/shard/storage.py` (індекс `(table, pk, sk)`).
+`app/common/keys.py` (`partition_hash`: формування входу хеша), `app/common/storage.py` (індекс `(table, pk, sk)`).
