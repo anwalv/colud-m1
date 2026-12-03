@@ -33,3 +33,10 @@ CloudFormation працює за принципом «все або нічого
 ## Де в коді
 
 `infra/network.yaml`, `infra/iam.yaml`.
+
+## Оновлення (M2)
+
+- **Четвертий стек `kv-artifacts`** (S3-бакет для релізів). Він окремий від `kv-app`, бо реліз треба завантажити в бакет **до** того, як інстанси `kv-app` стартують і почнуть його качати. Порядок створення: `kv-network` → `kv-artifacts` → (upload) → `kv-app`.
+- **S3 Gateway Endpoint додано в `kv-network`**: це мережевий ресурс (маршрут у таблицях підмереж), і він безкоштовний, тож NAT-обмеження ADR 0003 не порушується.
+- `kv-iam` як і раніше не розгортається; `kv-app` використовує наявний instance profile `myS3Role` (див. `docs/evidence/m2-deploy-log.md`).
+- Код: `infra/artifacts.yaml`, `infra/app.yaml`, `scripts/deploy.py`.

@@ -123,23 +123,54 @@ def my_cidr() -> str:
         return r.read().decode().strip() + "/32"
 
 
-def wait_healthy(url: str, shards: int, timeout: int = 600) -> None:
+def smoke_test(bucket: str, timeout: int = 600) -> str:
+    """Перевірити кластер ЗСЕРЕДИНИ VPC: одноразовий EC2 запускає scripts/smoke_in_vpc.sh,
+    кладе результат у s3://<bucket>/smoke/ і термінується.
+
+    Так перевірка не залежить від того, чи пускає мережа розробника / CI-раннера
+    на публічну IP координатора.
+    """
+    out = outputs("kv-app")
+    script = (ROOT / "scripts" / "smoke_in_vpc.sh").read_text(encoding="utf-8")
+    script = script.replace("__COORDINATOR_IP__", out["CoordinatorPrivateIp"]).replace("__BUCKET__", bucket)
+    user_data = BUILD / "smoke-user-data.sh"
+    user_data.write_bytes(script.replace(chr(13) + chr(10), chr(10)).encode())  # CRLF -> LF для bash
+
+    exports = {e["Name"]: e["Value"] for e in json.loads(run(
+        "aws", "cloudformation", "list-exports", "--query", "Exports", "--output", "json", capture=True))}
+    vpc = exports["kv-network-VpcId"]
+    subnet = exports["kv-network-PublicSubnets"].split(",")[0]
+    sg = aws("ec2", "describe-security-groups", "--filters", f"Name=vpc-id,Values={vpc}",
+             "Name=group-name,Values=default", "--query", "SecurityGroups[0].GroupId")
+    ami = aws("cloudformation", "describe-stacks", "--stack-name", "kv-app", "--query",
+              "Stacks[0].Parameters[?ParameterKey=='ImageId'].ParameterValue")
+    before = _keys(bucket, "smoke/")
+    instance = aws("ec2", "run-instances", "--image-id", ami, "--instance-type", "t3.micro",
+                   "--subnet-id", subnet, "--security-group-ids", sg,
+                   "--iam-instance-profile", "Name=myS3Role",
+                   "--instance-initiated-shutdown-behavior", "terminate",
+                   "--user-data", f"fileb://{user_data}",
+                   "--tag-specifications",
+                   "ResourceType=instance,Tags=[{Key=Name,Value=kv-smoke},{Key=Project,Value=kv-store}]",
+                   "--query", "Instances[0].InstanceId")
+    print("smoke instance:", instance, flush=True)
     deadline = time.time() + timeout
-    last = ""
     while time.time() < deadline:
-        try:
-            with urllib.request.urlopen(f"{url}/cluster/shards", timeout=5) as r:
-                state = json.load(r)
-            ids = [s["shard_id"] for s in state["shards"]]
-            last = f"mode={state['mode']} shards={ids} migration={state['migration']}"
-            if len(ids) >= shards and not state["migration"]["in_progress"]:
-                print("cluster ready:", last)
-                return
-        except Exception as e:  # noqa: BLE001 — інстанси ще завантажуються
-            last = repr(e)
-        print("waiting:", last, flush=True)
-        time.sleep(10)
-    raise SystemExit(f"cluster not ready after {timeout}s: {last}")
+        time.sleep(15)
+        new = sorted(_keys(bucket, "smoke/") - before)
+        if new:
+            report = run("aws", "s3", "cp", f"s3://{bucket}/{new[-1]}", "-", capture=True)
+            print(report)
+            if "PUT 1000 keys, ok: 1000" not in report or "GET 1000 keys, ok: 1000" not in report:
+                raise SystemExit("smoke test failed")
+            return report
+    raise SystemExit(f"no smoke result after {timeout}s (instance {instance})")
+
+
+def _keys(bucket: str, prefix: str) -> set[str]:
+    raw = run("aws", "s3api", "list-objects-v2", "--bucket", bucket, "--prefix", prefix,
+              "--query", "Contents[].Key", "--output", "json", capture=True)
+    return set(json.loads(raw) or [])
 
 
 def main() -> None:
@@ -149,6 +180,7 @@ def main() -> None:
     p.add_argument("--build-only", action="store_true")
     p.add_argument("--skip-network", action="store_true", help="do not update kv-network")
     p.add_argument("--destroy", action="store_true", help="delete kv-app and kv-artifacts")
+    p.add_argument("--skip-smoke", action="store_true", help="do not run the in-VPC smoke test")
     args = p.parse_args()
 
     if args.destroy:
@@ -184,7 +216,8 @@ def main() -> None:
         "AllowedCidr": args.allowed_cidr or my_cidr(),
     })
     url = outputs("kv-app")["CoordinatorUrl"]
-    wait_healthy(url, shards=2)
+    if not args.skip_smoke:
+        smoke_test(bucket)
     print(f"\nDeployed {ver} in {time.time() - started:.0f}s\nCoordinator: {url}\nSwagger UI:  {url}/docs")
 
 
