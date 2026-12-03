@@ -229,8 +229,22 @@ class Cluster:
         self.previous: Optional[HashRing] = None              # старе кільце, поки йде міграція
         self.migration_pending = False
         self.moved_items = 0
-        self._wakeup = asyncio.Event()
-        self._lock = asyncio.Lock()
+        # Event і Lock створюються ліниво, вже всередині циклу подій uvicorn:
+        # у Python 3.9 (Amazon Linux 2023) вони інакше прив'язуються до чужого циклу.
+        self._wakeup_event: Optional[asyncio.Event] = None
+        self._lock_obj: Optional[asyncio.Lock] = None
+
+    @property
+    def _wakeup(self) -> asyncio.Event:
+        if self._wakeup_event is None:
+            self._wakeup_event = asyncio.Event()
+        return self._wakeup_event
+
+    @property
+    def _lock(self) -> asyncio.Lock:
+        if self._lock_obj is None:
+            self._lock_obj = asyncio.Lock()
+        return self._lock_obj
 
     # ---------------------------------------------------------------- стан
 
