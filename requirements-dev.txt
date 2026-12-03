@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+openapi-spec-validator>=0.7
+jsonschema>=4.20

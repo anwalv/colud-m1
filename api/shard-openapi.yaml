@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  title: KV Store — Shard internal API
+  version: 0.2.0
+  description: |
+    Внутрішній API шарда. Його викликає лише координатор, клієнти сюди не ходять
+    (шарди в приватних підмережах, security group пускає тільки координатор).
+
+    Шард не знає схем таблиць і не рахує хешів: він просто зберігає
+    `(table, pk, sk) → value`. Усю перевірку робить координатор.
+    `sk` передається query-параметром; його відсутність означає «таблиця без sort key».
+servers:
+  - url: http://{shard_ip}:8081
+    variables:
+      shard_ip:
+        default: 10.7.10.10
+
+paths:
+  /internal/items/{table}/{pk}:
+    parameters:
+      - { name: table, in: path, required: true, schema: { type: string } }
+      - { name: pk, in: path, required: true, schema: { type: string } }
+      - { name: sk, in: query, required: false, schema: { type: string } }
+    head:
+      operationId: shardItemExists
+      responses:
+        '200': { description: Запис є }
+        '404': { description: Запису немає }
+    get:
+      operationId: shardGetItem
+      responses:
+        '200':
+          description: Запис
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: shardPutItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: Записано
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [created]
+                properties:
+                  created: { type: boolean, description: 'false — перезаписано існуючий' }
+    delete:
+      operationId: shardDeleteItem
+      responses:
+        '204': { description: Видалено }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /internal/partitions/{table}/{pk}:
+    get:
+      operationId: shardQueryPartition
+      parameters:
+        - { name: table, in: path, required: true, schema: { type: string } }
+        - { name: pk, in: path, required: true, schema: { type: string } }
+        - { name: sk_from, in: query, schema: { type: string } }
+        - { name: sk_to, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 100 } }
+      responses:
+        '200':
+          description: Сторінка записів у порядку sk
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_sk_from]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Item' } }
+                  next_sk_from: { type: ['string', 'null'] }
+
+  /internal/export:
+    get:
+      operationId: shardExport
+      summary: Сторінка всіх записів шарда (для міграції)
+      description: |
+        Записи впорядковані за `(table, pk, sk)`. Щоб отримати наступну сторінку, передайте
+        ключ останнього запису як `after_table`, `after_pk`, `after_sk`. Видалення вже
+        прочитаних записів не зсуває сторінки, бо курсор — це ключ, а не номер рядка.
+      parameters:
+        - { name: after_table, in: query, schema: { type: string } }
+        - { name: after_pk, in: query, schema: { type: string } }
+        - { name: after_sk, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 5000, default: 500 } }
+      responses:
+        '200':
+          description: Сторінка записів
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, done]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Item' } }
+                  done: { type: boolean, description: 'true — це остання сторінка' }
+
+  /internal/batch/put:
+    post:
+      operationId: shardBatchPut
+      summary: Записати пачку записів (міграція)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: { type: array, items: { $ref: '#/components/schemas/Item' } }
+                if_absent:
+                  type: boolean
+                  default: false
+                  description: 'true — не перезаписувати існуючі записи (новіший запис клієнта важливіший за мігровану копію)'
+      responses:
+        '200':
+          description: Скільки записано
+          content:
+            application/json:
+              schema: { type: object, required: [written], properties: { written: { type: integer } } }
+
+  /internal/batch/delete:
+    post:
+      operationId: shardBatchDelete
+      summary: Видалити пачку записів (міграція)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keys]
+              properties:
+                keys:
+                  type: array
+                  items:
+                    type: object
+                    required: [table, pk, sk]
+                    properties:
+                      table: { type: string }
+                      pk: { type: string }
+                      sk: { type: ['string', 'null'] }
+      responses:
+        '200':
+          description: Скільки видалено
+          content:
+            application/json:
+              schema: { type: object, required: [deleted], properties: { deleted: { type: integer } } }
+
+  /internal/stats:
+    get:
+      operationId: shardStats
+      responses:
+        '200':
+          description: Кількість записів на шарді
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [shard_id, items]
+                properties:
+                  shard_id: { type: string }
+                  items: { type: integer }
+
+  /health:
+    get:
+      operationId: shardHealth
+      responses:
+        '200': { description: OK }
+
+components:
+  schemas:
+    Item:
+      type: object
+      required: [table, pk, sk, value]
+      properties:
+        table: { type: string }
+        pk: { type: string }
+        sk: { type: ['string', 'null'] }
+        value: { type: object }
+  responses:
+    NotFound:
+      description: Запису немає
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string, const: item_not_found }
