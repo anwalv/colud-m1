@@ -46,12 +46,52 @@ def version() -> str:
     return f"{sha}-dirty{int(time.time())}" if dirty else sha
 
 
+TARGET_ENV = {
+    "python_version": TARGET_PYTHON, "python_full_version": f"{TARGET_PYTHON}.25",
+    "implementation_name": "cpython", "platform_python_implementation": "CPython",
+    "sys_platform": "linux", "platform_system": "Linux", "os_name": "posix",
+    "platform_machine": "x86_64", "extra": "",
+}
+
+
+def missing_for_target(site: Path) -> set[str]:
+    """Залежності, потрібні на цільовому Python, але не встановлені.
+
+    pip з `--python-version` перевіряє маркери на кшталт `python_version < "3.11"`
+    проти ЛОКАЛЬНОГО інтерпретатора, тож пропускає бекпорти (exceptiongroup тощо).
+    Тут маркери оцінюються саме для Python 3.9 / Linux.
+    """
+    from pip._vendor.packaging.requirements import Requirement
+    from pip._vendor.packaging.utils import canonicalize_name
+
+    installed, wanted = set(), set()
+    for meta in site.glob("*.dist-info/METADATA"):
+        lines = meta.read_text(encoding="utf-8").splitlines()
+        installed.update(canonicalize_name(l.split(":", 1)[1].strip()) for l in lines if l.startswith("Name:"))
+        for line in lines:
+            if line.startswith("Requires-Dist:"):
+                req = Requirement(line.split(":", 1)[1].strip())
+                if req.marker is None or req.marker.evaluate(TARGET_ENV):
+                    wanted.add(canonicalize_name(req.name))
+    return wanted - installed
+
+
 def build(ver: str) -> Path:
     shutil.rmtree(BUILD, ignore_errors=True)
     site = BUILD / "site"
-    run(sys.executable, "-m", "pip", "install", "--quiet", "--target", str(site),
-        "--platform", "manylinux2014_x86_64", "--implementation", "cp",
-        "--python-version", TARGET_PYTHON, "--only-binary=:all:", "-r", "requirements.txt")
+    extra: set[str] = set()
+    for _ in range(5):  # кожна ітерація може відкрити нові залежності бекпортів
+        shutil.rmtree(site, ignore_errors=True)
+        run(sys.executable, "-m", "pip", "install", "--quiet", "--target", str(site),
+            "--platform", "manylinux2014_x86_64", "--implementation", "cp",
+            "--python-version", TARGET_PYTHON, "--only-binary=:all:", "-r", "requirements.txt", *sorted(extra))
+        missing = missing_for_target(site)
+        if not missing:
+            break
+        print("adding dependencies required on Python", TARGET_PYTHON, ":", sorted(missing))
+        extra |= missing
+    else:
+        raise SystemExit(f"could not resolve dependencies for Python {TARGET_PYTHON}: {sorted(missing)}")
     DIST.mkdir(exist_ok=True)
     out = DIST / f"kv-{ver}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
