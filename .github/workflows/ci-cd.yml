@@ -1,0 +1,103 @@
+# CI/CD for the KV store.
+#
+#   every push / PR  ->  test: unit + contract tests, OpenAPI validation, CloudFormation lint
+#   push to main     ->  deploy: build release, update kv-network / kv-artifacts / kv-app,
+#   or manual run        smoke-test the cluster from inside the VPC
+#
+# AWS Academy gives temporary credentials (~4 h). Before a deploy, copy the current
+# ones from "AWS Details -> AWS CLI" into the repository secrets AWS_ACCESS_KEY_ID,
+# AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN. OIDC is not possible: the sandbox
+# forbids creating the IAM role GitHub would assume.
+name: ci-cd
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      allowed_cidr:
+        description: 'Who may call the coordinator from outside the VPC (default: repo variable ALLOWED_CIDR)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt cfn-lint
+
+      - name: Validate OpenAPI contracts
+        run: |
+          openapi-spec-validator api/openapi.yaml
+          openapi-spec-validator api/shard-openapi.yaml
+
+      - name: Lint CloudFormation templates
+        run: cfn-lint infra/network.yaml infra/artifacts.yaml infra/app.yaml
+
+      - name: Unit, contract and cluster tests
+        run: python -m pytest -q
+
+  deploy:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    # Two deploys must never update the same stacks at once.
+    concurrency:
+      group: aws-deploy
+      cancel-in-progress: false
+    env:
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The repository is public, so are its Actions logs: mask the account id
+      # (it is part of the bucket name) and the caller ARN (it contains the student e-mail).
+      - name: Check sandbox credentials
+        run: |
+          if ! ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null); then
+            echo "::error::AWS credentials are missing or expired. Start the lab, copy AWS Details -> AWS CLI into the repository secrets AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN and re-run."
+            exit 1
+          fi
+          echo "::add-mask::$ACCOUNT"
+          echo "::add-mask::$(aws sts get-caller-identity --query Arn --output text)"
+          echo "credentials OK"
+
+      - name: Build, deploy infrastructure + application, smoke test
+        env:
+          ALLOWED_CIDR: ${{ inputs.allowed_cidr || vars.ALLOWED_CIDR }}
+        run: |
+          echo "::add-mask::$ALLOWED_CIDR"
+          echo "::add-mask::${ALLOWED_CIDR%/*}"
+          if [ -z "$ALLOWED_CIDR" ]; then
+            echo "::error::Set the repository variable ALLOWED_CIDR (e.g. 203.0.113.7/32) or pass allowed_cidr when running the workflow."
+            exit 1
+          fi
+          python scripts/deploy.py --allowed-cidr "$ALLOWED_CIDR" | tee deploy.log
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Deploy"
+            echo '```'
+            grep -vE '^\+ ' deploy.log 2>/dev/null | grep -vE 'Completed [0-9.]+ MiB' | tail -30 || echo "no deploy log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
