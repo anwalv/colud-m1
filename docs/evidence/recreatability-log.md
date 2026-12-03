@@ -1,6 +1,6 @@
 # Recreatability & Verification Log (M1)
 
-- **Акаунт / Регіон:** `217389151639` / `us-east-1`
+- **Акаунт / Регіон:** `<account-id>` / `us-east-1`
 - **Роль виконання:** `voclabs`
 - **Тестовані стеки:** `kv-network` (`infra/network.yaml`), `kv-iam` (`infra/iam-view.yaml`)
 
